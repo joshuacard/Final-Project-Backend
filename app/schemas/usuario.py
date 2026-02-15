@@ -1,0 +1,29 @@
+from pydantic import BaseModel, Field
+from typing import Literal
+
+class UsuarioBase(BaseModel):
+    usuario: str = Field(..., min_length=4, max_length=80)
+    rol: Literal["estudiante", "profesor", "administrativo"]
+
+class UsuarioCreate(UsuarioBase):
+    id_usuario: int = Field(..., gt=0)
+    contrasena: str = Field(..., min_length=8, max_length=128)
+
+class UsuarioLogin(BaseModel):
+    usuario: str
+    contrasena: str
+    
+class UsuarioOut(BaseModel):
+    id_usuario: int
+    usuario: str
+    rol: str
+    estado: str
+    class Config:
+        orm_mode = True
+
+class LoginRequest(BaseModel):
+    usuario: str
+    contrasena: str
+
+class LoginResponse(BaseModel):
+    mensaje: str
