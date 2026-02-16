@@ -1,4 +1,4 @@
-from sqlalchemy import Column, BigInteger, ForeignKey, String, Enum, DateTime
+from sqlalchemy import Column, BigInteger, ForeignKey
 from sqlalchemy.orm import relationship
 from app.database import Base
 
@@ -9,3 +9,4 @@ class Estudiante(Base):
     usuario = relationship("Usuario", back_populates="estudiante")
     id_curso = Column(BigInteger, ForeignKey("curso.id_curso"), nullable=True)
     curso = relationship("Curso", back_populates="estudiantes")
+    notas = relationship("Nota", back_populates="estudiante")

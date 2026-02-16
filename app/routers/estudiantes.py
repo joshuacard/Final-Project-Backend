@@ -16,7 +16,7 @@ router = APIRouter(
 def crear_estudiante(usuario: EstudianteCreate, db: Session = Depends(get_db)):
     # Verificar si el usuario ya existe
     existente = db.query(Usuario).filter(Usuario.id_usuario == usuario.id_usuario).first()
-    if existente.rol == "estudiante":
+    if existente and existente.rol == "estudiante":
         nuevo_estudiante = Estudiante(
             id_usuario=existente.id_usuario
         )

@@ -27,3 +27,9 @@ class LoginRequest(BaseModel):
 
 class LoginResponse(BaseModel):
     mensaje: str
+
+class UsuarioUpdateState(BaseModel):
+    estado: Literal["activo", "inactivo"] = Field(..., description="Estado del usuario, puede ser 'activo' o 'inactivo'")
+
+class UsuarioUpdatePassword(BaseModel):
+    contrasena: str = Field(..., min_length=8, max_length=128)

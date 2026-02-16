@@ -63,15 +63,25 @@ CREATE TABLE clase (
 
 CREATE TABLE evaluacion (
     id_evaluacion INT UNSIGNED AUTO_INCREMENT,
-    id_estudiante BIGINT UNSIGNED NOT NULL,
     id_clase INT UNSIGNED NOT NULL,
     nombre VARCHAR(100) NOT NULL,
-    valor DECIMAL(4,2) NOT NULL,
     porcentaje DECIMAL(5,2) DEFAULT NULL,
     fecha_registro DATETIME DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id_evaluacion),
-    FOREIGN KEY (id_estudiante) REFERENCES estudiante(id_usuario),
     FOREIGN KEY (id_clase) REFERENCES clase(id_clase),
-    CHECK (valor >= 0 AND valor <= 5),
     CHECK (porcentaje IS NULL OR (porcentaje > 0 AND porcentaje <= 100))
 ) ENGINE=InnoDB;
+
+CREATE TABLE nota (
+    id_nota INT UNSIGNED AUTO_INCREMENT,
+    id_estudiante BIGINT UNSIGNED NOT NULL,
+    id_evaluacion INT UNSIGNED NOT NULL,
+    valor DECIMAL(4,2) NOT NULL,
+    fecha_registro DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id_nota),
+    FOREIGN KEY (id_estudiante) REFERENCES estudiante(id_usuario),
+    FOREIGN KEY (id_evaluacion) REFERENCES evaluacion(id_evaluacion),
+    CHECK (valor >= 0 AND valor <= 5)
+) ENGINE=InnoDB;
+
+

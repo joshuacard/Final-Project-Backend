@@ -8,5 +8,6 @@ class Curso(Base):
     id_curso = Column(BigInteger, primary_key=True, index=True)
     nombre = Column(String(50), nullable=False)
     anio = Column(Integer, nullable=False)
-    estado = Column(Enum("activo", "cerrado"), name="estado_curso", default="activo", nullable=False)
+    estado = Column(Enum("activo", "cerrado"), name="estado", default="activo", nullable=False)
     estudiantes = relationship("Estudiante", back_populates="curso")
+    clases = relationship("Clase", back_populates="curso")
