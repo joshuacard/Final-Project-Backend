@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.dependencies import get_db
-from app.schemas.curso import CursoCreate, CursoOut
+from app.schemas.curso import CursoCreate, CursoOut, CursoUpdate
 from app.models.curso import Curso
 
 
@@ -31,4 +31,17 @@ def crear_curso(curso: CursoCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(nuevo_curso)
     return nuevo_curso
+
+@router.put("/{id_curso}", response_model=CursoOut)
+def actualizar_curso(id_curso: int, curso: CursoUpdate, db: Session = Depends(get_db)):
+    curso_db = db.query(Curso).filter(Curso.id_curso == id_curso).first()
+    if not curso_db:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="El curso no existe"
+        )
+    curso_db.estado = curso.estado
+    db.commit()
+    db.refresh(curso_db)
+    return curso_db
 

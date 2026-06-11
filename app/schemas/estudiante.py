@@ -15,3 +15,6 @@ class EstudianteOut(BaseModel):
     id_curso: int | None
     class Config:
         orm_mode = True
+
+class EstudianteUpdate(BaseModel):
+    id_curso: int = Field(..., gt=0)

@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.dependencies import get_db
+from app.auth import create_access_token, get_current_user, get_password_hash, verify_password
 from app.schemas.usuario import UsuarioCreate, UsuarioOut, LoginResponse, LoginRequest, UsuarioUpdatePassword, UsuarioUpdateState
 from app.models.usuario import Usuario
 
@@ -22,7 +23,7 @@ def crear_usuario(usuario: UsuarioCreate, db: Session = Depends(get_db)):
     nuevo_usuario = Usuario(
         id_usuario=usuario.id_usuario,
         usuario=usuario.usuario,
-        contrasena=usuario.contrasena,  # luego la hasheamos
+        contrasena=get_password_hash(usuario.contrasena),
         rol=usuario.rol
     )
 
@@ -38,22 +39,34 @@ def login(datos: LoginRequest, db: Session = Depends(get_db)):
         Usuario.usuario == datos.usuario
     ).first()
 
-    if not usuario_db:
+    if not usuario_db or not verify_password(datos.contrasena, usuario_db.contrasena):
         raise HTTPException(
-            status_code=401,
+            status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Credenciales inválidas"
         )
 
-    if usuario_db.contrasena != datos.contrasena:
-        raise HTTPException(
-            status_code=401,
-            detail="Credenciales inválidas"
-        )
+    access_token = create_access_token(
+        data={
+            "sub": str(usuario_db.id_usuario),
+            "rol": usuario_db.rol,
+            "usuario": usuario_db.usuario,
+        }
+    )
 
-    return {"mensaje": "Autenticación satisfactoria"}
+    return {
+        "access_token": access_token,
+        "token_type": "bearer",
+        "id_usuario": usuario_db.id_usuario,
+        "usuario": usuario_db.usuario,
+        "rol": usuario_db.rol,
+    }
+
+@router.get("/me", response_model=UsuarioOut)
+def read_current_user(current_user: Usuario = Depends(get_current_user)):
+    return current_user
 
 @router.put("/{id_usuario}/estado", response_model=UsuarioOut)
-def actualizar_estado_usuario(id_usuario: int, estado: UsuarioUpdateState, db: Session = Depends(get_db)):
+def actualizar_estado_usuario(id_usuario: int, estado: UsuarioUpdateState, db: Session = Depends(get_db), current_user: Usuario = Depends(get_current_user)):
     usuario_db = db.query(Usuario).filter(Usuario.id_usuario == id_usuario).first()
     if not usuario_db:
         raise HTTPException(
@@ -66,14 +79,14 @@ def actualizar_estado_usuario(id_usuario: int, estado: UsuarioUpdateState, db: S
     return usuario_db
 
 @router.put("/{id_usuario}/contrasena", response_model=UsuarioOut)
-def actualizar_contrasena_usuario(id_usuario: int, contrasena: UsuarioUpdatePassword, db: Session = Depends(get_db)):
+def actualizar_contrasena_usuario(id_usuario: int, contrasena: UsuarioUpdatePassword, db: Session = Depends(get_db), current_user: Usuario = Depends(get_current_user)):
     usuario_db = db.query(Usuario).filter(Usuario.id_usuario == id_usuario).first()
     if not usuario_db:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="El usuario no existe"
         )
-    usuario_db.contrasena = contrasena.contrasena
+    usuario_db.contrasena = get_password_hash(contrasena.contrasena)
     db.commit()
     db.refresh(usuario_db)
     return usuario_db

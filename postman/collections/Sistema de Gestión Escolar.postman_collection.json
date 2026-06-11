@@ -1,0 +1,1270 @@
+{
+  "info": {
+    "_postman_id": "069f6848-b7fc-4ae1-8c64-343b312866fa",
+    "name": "Sistema de Gestión Escolar",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Root",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// JSON when applicable",
+                  "pm.test('Response is JSON (or empty)', function () {",
+                  "  const ct = pm.response.headers.get('Content-Type') || '';",
+                  "  if (pm.response.text() && pm.response.text().trim().length > 0) {",
+                  "    pm.expect(ct.toLowerCase()).to.include('application/json');",
+                  "    pm.response.to.be.json;",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "id": "ab5ec4c1-781a-4b44-9845-156cf18926fb",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ping",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON (or empty)', function () {",
+                  "  const ct = pm.response.headers.get('Content-Type') || '';",
+                  "  if (pm.response.text() && pm.response.text().trim().length > 0) {",
+                  "    pm.expect(ct.toLowerCase()).to.include('application/json');",
+                  "    pm.response.to.be.json;",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "id": "c8ce54c4-3e6b-4c35-ab93-f814e5254499",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ping",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ping"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DB Test",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON (or empty)', function () {",
+                  "  const ct = pm.response.headers.get('Content-Type') || '';",
+                  "  if (pm.response.text() && pm.response.text().trim().length > 0) {",
+                  "    pm.expect(ct.toLowerCase()).to.include('application/json');",
+                  "    pm.response.to.be.json;",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "id": "24e079f0-83ea-4cbd-a3cf-a934492ee95d",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/db-test",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "db-test"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "id": "c84df01e-8b05-430c-946d-4b21f1ac934f"
+    },
+    {
+      "name": "Usuarios",
+      "item": [
+        {
+          "name": "Crear Usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const status = pm.response.code;",
+                  "pm.test('Status code is 201 (or 422 validation error)', function () {",
+                  "  pm.expect([201, 422]).to.include(status);",
+                  "});",
+                  "",
+                  "if (status === 201) {",
+                  "  pm.test('Response is JSON', function () {",
+                  "    pm.response.to.be.json;",
+                  "    pm.expect((pm.response.headers.get('Content-Type') || '').toLowerCase()).to.include('application/json');",
+                  "  });",
+                  "  const json = pm.response.json();",
+                  "  pm.test('Required fields: id_usuario, usuario, rol, estado', function () {",
+                  "    pm.expect(json).to.have.property('id_usuario');",
+                  "    pm.expect(json).to.have.property('usuario');",
+                  "    pm.expect(json).to.have.property('rol');",
+                  "    pm.expect(json).to.have.property('estado');",
+                  "  });",
+                  "} else if (status === 422) {",
+                  "  pm.test('422 error shape matches FastAPI validation error', function () {",
+                  "    pm.response.to.be.json;",
+                  "    const err = pm.response.json();",
+                  "    pm.expect(err).to.have.property('detail');",
+                  "    pm.expect(err.detail).to.be.an('array');",
+                  "    if (err.detail.length) {",
+                  "      pm.expect(err.detail[0]).to.have.property('loc');",
+                  "      pm.expect(err.detail[0]).to.have.property('msg');",
+                  "      pm.expect(err.detail[0]).to.have.property('type');",
+                  "    }",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "id": "016bbc5b-32bc-4eb1-ba68-6350b7223441",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"usuario_demo\",\n  \"rol\": \"estudiante\",\n  \"id_usuario\": 1,\n  \"contrasena\": \"Password123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/usuarios/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const status = pm.response.code;",
+                  "pm.test('Status code is 200 (or 422 validation error)', function () {",
+                  "  pm.expect([200, 422]).to.include(status);",
+                  "});",
+                  "",
+                  "if (status === 200) {",
+                  "  pm.test('Response is JSON', function () {",
+                  "    pm.response.to.be.json;",
+                  "    pm.expect((pm.response.headers.get('Content-Type') || '').toLowerCase()).to.include('application/json');",
+                  "  });",
+                  "  const json = pm.response.json();",
+                  "  pm.test('Required fields: mensaje', function () {",
+                  "    pm.expect(json).to.have.property('mensaje');",
+                  "  });",
+                  "} else if (status === 422) {",
+                  "  pm.test('422 error shape matches FastAPI validation error', function () {",
+                  "    pm.response.to.be.json;",
+                  "    const err = pm.response.json();",
+                  "    pm.expect(err).to.have.property('detail');",
+                  "    pm.expect(err.detail).to.be.an('array');",
+                  "    if (err.detail.length) {",
+                  "      pm.expect(err.detail[0]).to.have.property('loc');",
+                  "      pm.expect(err.detail[0]).to.have.property('msg');",
+                  "      pm.expect(err.detail[0]).to.have.property('type');",
+                  "    }",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "id": "85ec6ebc-ffcd-4e2b-b40e-b2e7e9451d95",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"usuario_demo\",\n  \"contrasena\": \"Password123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/usuarios/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar Estado Usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const status = pm.response.code;",
+                  "pm.test('Status code is 200 (or 422 validation error)', function () {",
+                  "  pm.expect([200, 422]).to.include(status);",
+                  "});",
+                  "",
+                  "if (status === 200) {",
+                  "  pm.test('Response is JSON', function () {",
+                  "    pm.response.to.be.json;",
+                  "    pm.expect((pm.response.headers.get('Content-Type') || '').toLowerCase()).to.include('application/json');",
+                  "  });",
+                  "  const json = pm.response.json();",
+                  "  pm.test('Required fields: id_usuario, usuario, rol, estado', function () {",
+                  "    pm.expect(json).to.have.property('id_usuario');",
+                  "    pm.expect(json).to.have.property('usuario');",
+                  "    pm.expect(json).to.have.property('rol');",
+                  "    pm.expect(json).to.have.property('estado');",
+                  "  });",
+                  "} else if (status === 422) {",
+                  "  pm.test('422 error shape matches FastAPI validation error', function () {",
+                  "    pm.response.to.be.json;",
+                  "    const err = pm.response.json();",
+                  "    pm.expect(err).to.have.property('detail');",
+                  "    pm.expect(err.detail).to.be.an('array');",
+                  "    if (err.detail.length) {",
+                  "      pm.expect(err.detail[0]).to.have.property('loc');",
+                  "      pm.expect(err.detail[0]).to.have.property('msg');",
+                  "      pm.expect(err.detail[0]).to.have.property('type');",
+                  "    }",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "id": "ad851f47-6183-4dde-b637-031bc2eb6119",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"activo\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/usuarios/1/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "1",
+                "estado"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar Contrasena Usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const status = pm.response.code;",
+                  "pm.test('Status code is 200 (or 422 validation error)', function () {",
+                  "  pm.expect([200, 422]).to.include(status);",
+                  "});",
+                  "",
+                  "if (status === 200) {",
+                  "  pm.test('Response is JSON', function () {",
+                  "    pm.response.to.be.json;",
+                  "    pm.expect((pm.response.headers.get('Content-Type') || '').toLowerCase()).to.include('application/json');",
+                  "  });",
+                  "  const json = pm.response.json();",
+                  "  pm.test('Required fields: id_usuario, usuario, rol, estado', function () {",
+                  "    pm.expect(json).to.have.property('id_usuario');",
+                  "    pm.expect(json).to.have.property('usuario');",
+                  "    pm.expect(json).to.have.property('rol');",
+                  "    pm.expect(json).to.have.property('estado');",
+                  "  });",
+                  "} else if (status === 422) {",
+                  "  pm.test('422 error shape matches FastAPI validation error', function () {",
+                  "    pm.response.to.be.json;",
+                  "    const err = pm.response.json();",
+                  "    pm.expect(err).to.have.property('detail');",
+                  "    pm.expect(err.detail).to.be.an('array');",
+                  "    if (err.detail.length) {",
+                  "      pm.expect(err.detail[0]).to.have.property('loc');",
+                  "      pm.expect(err.detail[0]).to.have.property('msg');",
+                  "      pm.expect(err.detail[0]).to.have.property('type');",
+                  "    }",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "id": "5ceee644-378d-4040-8e94-912768894f82",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contrasena\": \"Password123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/usuarios/1/contrasena",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "1",
+                "contrasena"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "id": "093a550c-88d0-4099-8fe1-824a999db5d2"
+    },
+    {
+      "name": "Estudiantes",
+      "item": [
+        {
+          "name": "Crear Estudiante",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const status = pm.response.code;",
+                  "pm.test('Status code is 201 (or 422 validation error)', function () {",
+                  "  pm.expect([201, 422]).to.include(status);",
+                  "});",
+                  "",
+                  "if (status === 201) {",
+                  "  pm.test('Response is JSON', function () {",
+                  "    pm.response.to.be.json;",
+                  "    pm.expect((pm.response.headers.get('Content-Type') || '').toLowerCase()).to.include('application/json');",
+                  "  });",
+                  "  const json = pm.response.json();",
+                  "  pm.test('Required fields: id_usuario, id_curso', function () {",
+                  "    pm.expect(json).to.have.property('id_usuario');",
+                  "    pm.expect(json).to.have.property('id_curso');",
+                  "  });",
+                  "} else if (status === 422) {",
+                  "  pm.test('422 error shape matches FastAPI validation error', function () {",
+                  "    pm.response.to.be.json;",
+                  "    const err = pm.response.json();",
+                  "    pm.expect(err).to.have.property('detail');",
+                  "    pm.expect(err.detail).to.be.an('array');",
+                  "    if (err.detail.length) {",
+                  "      pm.expect(err.detail[0]).to.have.property('loc');",
+                  "      pm.expect(err.detail[0]).to.have.property('msg');",
+                  "      pm.expect(err.detail[0]).to.have.property('type');",
+                  "    }",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "id": "59337423-6b35-43da-b968-d1105808600d",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_usuario\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/estudiantes/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "estudiantes",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar Estudiante",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const status = pm.response.code;",
+                  "pm.test('Status code is 200 (or 422 validation error)', function () {",
+                  "  pm.expect([200, 422]).to.include(status);",
+                  "});",
+                  "",
+                  "if (status === 200) {",
+                  "  pm.test('Response is JSON', function () {",
+                  "    pm.response.to.be.json;",
+                  "    pm.expect((pm.response.headers.get('Content-Type') || '').toLowerCase()).to.include('application/json');",
+                  "  });",
+                  "  const json = pm.response.json();",
+                  "  pm.test('Required fields: id_usuario, id_curso', function () {",
+                  "    pm.expect(json).to.have.property('id_usuario');",
+                  "    pm.expect(json).to.have.property('id_curso');",
+                  "  });",
+                  "} else if (status === 422) {",
+                  "  pm.test('422 error shape matches FastAPI validation error', function () {",
+                  "    pm.response.to.be.json;",
+                  "    const err = pm.response.json();",
+                  "    pm.expect(err).to.have.property('detail');",
+                  "    pm.expect(err.detail).to.be.an('array');",
+                  "    if (err.detail.length) {",
+                  "      pm.expect(err.detail[0]).to.have.property('loc');",
+                  "      pm.expect(err.detail[0]).to.have.property('msg');",
+                  "      pm.expect(err.detail[0]).to.have.property('type');",
+                  "    }",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "id": "3b99d080-604c-46a9-94c7-f57d66fb8d32",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_curso\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/estudiantes/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "estudiantes",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "id": "905f2e63-348a-420e-83ee-1b1cf6e9803b"
+    },
+    {
+      "name": "Cursos",
+      "item": [
+        {
+          "name": "Crear Curso",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const status = pm.response.code;",
+                  "pm.test('Status code is 201 (or 422 validation error)', function () {",
+                  "  pm.expect([201, 422]).to.include(status);",
+                  "});",
+                  "",
+                  "if (status === 201) {",
+                  "  pm.test('Response is JSON', function () {",
+                  "    pm.response.to.be.json;",
+                  "    pm.expect((pm.response.headers.get('Content-Type') || '').toLowerCase()).to.include('application/json');",
+                  "  });",
+                  "  const json = pm.response.json();",
+                  "  pm.test('Required fields: id_curso, nombre, anio, estado', function () {",
+                  "    pm.expect(json).to.have.property('id_curso');",
+                  "    pm.expect(json).to.have.property('nombre');",
+                  "    pm.expect(json).to.have.property('anio');",
+                  "    pm.expect(json).to.have.property('estado');",
+                  "  });",
+                  "} else if (status === 422) {",
+                  "  pm.test('422 error shape matches FastAPI validation error', function () {",
+                  "    pm.response.to.be.json;",
+                  "    const err = pm.response.json();",
+                  "    pm.expect(err).to.have.property('detail');",
+                  "    pm.expect(err.detail).to.be.an('array');",
+                  "    if (err.detail.length) {",
+                  "      pm.expect(err.detail[0]).to.have.property('loc');",
+                  "      pm.expect(err.detail[0]).to.have.property('msg');",
+                  "      pm.expect(err.detail[0]).to.have.property('type');",
+                  "    }",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "id": "bcb3b6bf-61b6-41ae-b935-ca6beeb94ca8",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_curso\": 1,\n  \"nombre\": \"Curso Demo\",\n  \"anio\": 2025,\n  \"estado\": \"activo\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/cursos/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cursos",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar Curso",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const status = pm.response.code;",
+                  "pm.test('Status code is 200 (or 422 validation error)', function () {",
+                  "  pm.expect([200, 422]).to.include(status);",
+                  "});",
+                  "",
+                  "if (status === 200) {",
+                  "  pm.test('Response is JSON', function () {",
+                  "    pm.response.to.be.json;",
+                  "    pm.expect((pm.response.headers.get('Content-Type') || '').toLowerCase()).to.include('application/json');",
+                  "  });",
+                  "  const json = pm.response.json();",
+                  "  pm.test('Required fields: id_curso, nombre, anio, estado', function () {",
+                  "    pm.expect(json).to.have.property('id_curso');",
+                  "    pm.expect(json).to.have.property('nombre');",
+                  "    pm.expect(json).to.have.property('anio');",
+                  "    pm.expect(json).to.have.property('estado');",
+                  "  });",
+                  "} else if (status === 422) {",
+                  "  pm.test('422 error shape matches FastAPI validation error', function () {",
+                  "    pm.response.to.be.json;",
+                  "    const err = pm.response.json();",
+                  "    pm.expect(err).to.have.property('detail');",
+                  "    pm.expect(err.detail).to.be.an('array');",
+                  "    if (err.detail.length) {",
+                  "      pm.expect(err.detail[0]).to.have.property('loc');",
+                  "      pm.expect(err.detail[0]).to.have.property('msg');",
+                  "      pm.expect(err.detail[0]).to.have.property('type');",
+                  "    }",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "id": "c707c800-e281-4eac-a6ad-4354a163c4f8",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"activo\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/cursos/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cursos",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "id": "06ca9554-4f1f-46e0-bf6b-b5487e221117"
+    },
+    {
+      "name": "Profesores",
+      "item": [
+        {
+          "name": "Crear Profesor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const status = pm.response.code;",
+                  "pm.test('Status code is 201 (or 422 validation error)', function () {",
+                  "  pm.expect([201, 422]).to.include(status);",
+                  "});",
+                  "",
+                  "if (status === 201) {",
+                  "  pm.test('Response is JSON', function () {",
+                  "    pm.response.to.be.json;",
+                  "    pm.expect((pm.response.headers.get('Content-Type') || '').toLowerCase()).to.include('application/json');",
+                  "  });",
+                  "  const json = pm.response.json();",
+                  "  pm.test('Required fields: id_usuario, especialidad', function () {",
+                  "    pm.expect(json).to.have.property('id_usuario');",
+                  "    pm.expect(json).to.have.property('especialidad');",
+                  "  });",
+                  "} else if (status === 422) {",
+                  "  pm.test('422 error shape matches FastAPI validation error', function () {",
+                  "    pm.response.to.be.json;",
+                  "    const err = pm.response.json();",
+                  "    pm.expect(err).to.have.property('detail');",
+                  "    pm.expect(err.detail).to.be.an('array');",
+                  "    if (err.detail.length) {",
+                  "      pm.expect(err.detail[0]).to.have.property('loc');",
+                  "      pm.expect(err.detail[0]).to.have.property('msg');",
+                  "      pm.expect(err.detail[0]).to.have.property('type');",
+                  "    }",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "id": "0f556ce7-3394-4a20-a75b-c478d2b2050e",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_usuario\": 1,\n  \"especialidad\": \"Matematicas\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/profesores/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "profesores",
+                ""
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "id": "0b756a31-d82e-4a28-8014-9c3034b3252f"
+    },
+    {
+      "name": "Clases",
+      "item": [
+        {
+          "name": "Actualizar Clase",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const status = pm.response.code;",
+                  "pm.test('Status code is 200 (or 422 validation error)', function () {",
+                  "  pm.expect([200, 422]).to.include(status);",
+                  "});",
+                  "",
+                  "if (status === 200) {",
+                  "  pm.test('Response is JSON', function () {",
+                  "    pm.response.to.be.json;",
+                  "    pm.expect((pm.response.headers.get('Content-Type') || '').toLowerCase()).to.include('application/json');",
+                  "  });",
+                  "  const json = pm.response.json();",
+                  "  pm.test('Required fields: id_clase, nombre, id_curso, id_profesor', function () {",
+                  "    pm.expect(json).to.have.property('id_clase');",
+                  "    pm.expect(json).to.have.property('nombre');",
+                  "    pm.expect(json).to.have.property('id_curso');",
+                  "    pm.expect(json).to.have.property('id_profesor');",
+                  "  });",
+                  "} else if (status === 422) {",
+                  "  pm.test('422 error shape matches FastAPI validation error', function () {",
+                  "    pm.response.to.be.json;",
+                  "    const err = pm.response.json();",
+                  "    pm.expect(err).to.have.property('detail');",
+                  "    pm.expect(err.detail).to.be.an('array');",
+                  "    if (err.detail.length) {",
+                  "      pm.expect(err.detail[0]).to.have.property('loc');",
+                  "      pm.expect(err.detail[0]).to.have.property('msg');",
+                  "      pm.expect(err.detail[0]).to.have.property('type');",
+                  "    }",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "id": "fd9f0229-5256-409e-8239-3b8f26a90e6d",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_profesor\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/clases/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "clases",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear Clase",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const status = pm.response.code;",
+                  "pm.test('Status code is 201 (or 422 validation error)', function () {",
+                  "  pm.expect([201, 422]).to.include(status);",
+                  "});",
+                  "",
+                  "if (status === 201) {",
+                  "  pm.test('Response is JSON', function () {",
+                  "    pm.response.to.be.json;",
+                  "    pm.expect((pm.response.headers.get('Content-Type') || '').toLowerCase()).to.include('application/json');",
+                  "  });",
+                  "  const json = pm.response.json();",
+                  "  pm.test('Required fields: id_clase, nombre, id_curso, id_profesor', function () {",
+                  "    pm.expect(json).to.have.property('id_clase');",
+                  "    pm.expect(json).to.have.property('nombre');",
+                  "    pm.expect(json).to.have.property('id_curso');",
+                  "    pm.expect(json).to.have.property('id_profesor');",
+                  "  });",
+                  "} else if (status === 422) {",
+                  "  pm.test('422 error shape matches FastAPI validation error', function () {",
+                  "    pm.response.to.be.json;",
+                  "    const err = pm.response.json();",
+                  "    pm.expect(err).to.have.property('detail');",
+                  "    pm.expect(err.detail).to.be.an('array');",
+                  "    if (err.detail.length) {",
+                  "      pm.expect(err.detail[0]).to.have.property('loc');",
+                  "      pm.expect(err.detail[0]).to.have.property('msg');",
+                  "      pm.expect(err.detail[0]).to.have.property('type');",
+                  "    }",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "id": "1b4ced77-ac20-4fc9-bafc-3aa2aa6af8b6",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_clase\": 1,\n  \"nombre\": \"Clase Demo\",\n  \"id_curso\": 1,\n  \"id_profesor\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/clases/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "clases",
+                ""
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "id": "8af471c2-3ec5-41d8-a82a-6fc3d0e8b120"
+    },
+    {
+      "name": "Evaluaciones",
+      "item": [
+        {
+          "name": "Crear Evaluacion",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const status = pm.response.code;",
+                  "pm.test('Status code is 201 (or 422 validation error)', function () {",
+                  "  pm.expect([201, 422]).to.include(status);",
+                  "});",
+                  "",
+                  "if (status === 201) {",
+                  "  pm.test('Response is JSON', function () {",
+                  "    pm.response.to.be.json;",
+                  "    pm.expect((pm.response.headers.get('Content-Type') || '').toLowerCase()).to.include('application/json');",
+                  "  });",
+                  "  const json = pm.response.json();",
+                  "  pm.test('Required fields: id_evaluacion, id_clase, nombre, porcentaje', function () {",
+                  "    pm.expect(json).to.have.property('id_evaluacion');",
+                  "    pm.expect(json).to.have.property('id_clase');",
+                  "    pm.expect(json).to.have.property('nombre');",
+                  "    pm.expect(json).to.have.property('porcentaje');",
+                  "  });",
+                  "} else if (status === 422) {",
+                  "  pm.test('422 error shape matches FastAPI validation error', function () {",
+                  "    pm.response.to.be.json;",
+                  "    const err = pm.response.json();",
+                  "    pm.expect(err).to.have.property('detail');",
+                  "    pm.expect(err.detail).to.be.an('array');",
+                  "    if (err.detail.length) {",
+                  "      pm.expect(err.detail[0]).to.have.property('loc');",
+                  "      pm.expect(err.detail[0]).to.have.property('msg');",
+                  "      pm.expect(err.detail[0]).to.have.property('type');",
+                  "    }",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "id": "5aff8bf9-7bd6-446a-82c4-c3b8a4087cc2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_evaluacion\": 1,\n  \"id_clase\": 1,\n  \"nombre\": \"Parcial 1\",\n  \"porcentaje\": 30\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/evaluaciones/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "evaluaciones",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar Evaluacion",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const status = pm.response.code;",
+                  "pm.test('Status code is 200 (or 422 validation error)', function () {",
+                  "  pm.expect([200, 422]).to.include(status);",
+                  "});",
+                  "",
+                  "if (status === 200) {",
+                  "  pm.test('Response is JSON', function () {",
+                  "    pm.response.to.be.json;",
+                  "    pm.expect((pm.response.headers.get('Content-Type') || '').toLowerCase()).to.include('application/json');",
+                  "  });",
+                  "  const json = pm.response.json();",
+                  "  pm.test('Required fields: id_evaluacion, id_clase, nombre, porcentaje', function () {",
+                  "    pm.expect(json).to.have.property('id_evaluacion');",
+                  "    pm.expect(json).to.have.property('id_clase');",
+                  "    pm.expect(json).to.have.property('nombre');",
+                  "    pm.expect(json).to.have.property('porcentaje');",
+                  "  });",
+                  "} else if (status === 422) {",
+                  "  pm.test('422 error shape matches FastAPI validation error', function () {",
+                  "    pm.response.to.be.json;",
+                  "    const err = pm.response.json();",
+                  "    pm.expect(err).to.have.property('detail');",
+                  "    pm.expect(err.detail).to.be.an('array');",
+                  "    if (err.detail.length) {",
+                  "      pm.expect(err.detail[0]).to.have.property('loc');",
+                  "      pm.expect(err.detail[0]).to.have.property('msg');",
+                  "      pm.expect(err.detail[0]).to.have.property('type');",
+                  "    }",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "id": "5f9fd5e7-699a-4963-bb15-0a964cb41af7",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Parcial 1\",\n  \"porcentaje\": 30\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/evaluaciones/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "evaluaciones",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "id": "6c21253e-79d6-4f56-b6ac-ad5717e9a1f0"
+    },
+    {
+      "name": "Notas",
+      "item": [
+        {
+          "name": "Crear Nota",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const status = pm.response.code;",
+                  "pm.test('Status code is 201 (or 422 validation error)', function () {",
+                  "  pm.expect([201, 422]).to.include(status);",
+                  "});",
+                  "",
+                  "if (status === 201) {",
+                  "  pm.test('Response is JSON', function () {",
+                  "    pm.response.to.be.json;",
+                  "    pm.expect((pm.response.headers.get('Content-Type') || '').toLowerCase()).to.include('application/json');",
+                  "  });",
+                  "  const json = pm.response.json();",
+                  "  pm.test('Required fields: id_nota, id_estudiante, id_evaluacion, valor', function () {",
+                  "    pm.expect(json).to.have.property('id_nota');",
+                  "    pm.expect(json).to.have.property('id_estudiante');",
+                  "    pm.expect(json).to.have.property('id_evaluacion');",
+                  "    pm.expect(json).to.have.property('valor');",
+                  "  });",
+                  "} else if (status === 422) {",
+                  "  pm.test('422 error shape matches FastAPI validation error', function () {",
+                  "    pm.response.to.be.json;",
+                  "    const err = pm.response.json();",
+                  "    pm.expect(err).to.have.property('detail');",
+                  "    pm.expect(err.detail).to.be.an('array');",
+                  "    if (err.detail.length) {",
+                  "      pm.expect(err.detail[0]).to.have.property('loc');",
+                  "      pm.expect(err.detail[0]).to.have.property('msg');",
+                  "      pm.expect(err.detail[0]).to.have.property('type');",
+                  "    }",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "id": "863a984a-822c-411c-bdfe-bdeb617dfc36",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_nota\": 1,\n  \"id_estudiante\": 1,\n  \"id_evaluacion\": 1,\n  \"valor\": 85\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/notas/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "notas",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar Nota",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const status = pm.response.code;",
+                  "pm.test('Status code is 200 (or 422 validation error)', function () {",
+                  "  pm.expect([200, 422]).to.include(status);",
+                  "});",
+                  "",
+                  "if (status === 200) {",
+                  "  pm.test('Response is JSON', function () {",
+                  "    pm.response.to.be.json;",
+                  "    pm.expect((pm.response.headers.get('Content-Type') || '').toLowerCase()).to.include('application/json');",
+                  "  });",
+                  "  const json = pm.response.json();",
+                  "  pm.test('Required fields: id_nota, id_estudiante, id_evaluacion, valor', function () {",
+                  "    pm.expect(json).to.have.property('id_nota');",
+                  "    pm.expect(json).to.have.property('id_estudiante');",
+                  "    pm.expect(json).to.have.property('id_evaluacion');",
+                  "    pm.expect(json).to.have.property('valor');",
+                  "  });",
+                  "} else if (status === 422) {",
+                  "  pm.test('422 error shape matches FastAPI validation error', function () {",
+                  "    pm.response.to.be.json;",
+                  "    const err = pm.response.json();",
+                  "    pm.expect(err).to.have.property('detail');",
+                  "    pm.expect(err.detail).to.be.an('array');",
+                  "    if (err.detail.length) {",
+                  "      pm.expect(err.detail[0]).to.have.property('loc');",
+                  "      pm.expect(err.detail[0]).to.have.property('msg');",
+                  "      pm.expect(err.detail[0]).to.have.property('type');",
+                  "    }",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "id": "2babf3e0-2580-44bc-bbd9-a53a9f2fb365",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valor\": 85\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/notas/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "notas",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "id": "ed37928b-f2a4-4f1e-9526-c974ec67fbf3"
+    }
+  ],
+  "variable": [
+    {
+      "id": "cb703017-2f2f-4859-9622-3b017aafc0c9",
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    }
+  ]
+}

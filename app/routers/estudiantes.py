@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.dependencies import get_db
 from app.models.estudiante import Estudiante
-from app.schemas.estudiante import EstudianteCreate, EstudianteOut, EstudianteCreate
+from app.schemas.estudiante import EstudianteCreate, EstudianteOut, EstudianteCreate, EstudianteUpdate
 from app.schemas.usuario import UsuarioCreate, UsuarioOut, LoginResponse, LoginRequest
 from app.models.usuario import Usuario
 from app.models.curso import Curso
@@ -30,3 +30,21 @@ def crear_estudiante(usuario: EstudianteCreate, db: Session = Depends(get_db)):
             detail="El nombre de usuario no existe, primero debe crear el usuario"
         )
 
+@router.put("/{id_usuario}", response_model=EstudianteOut)
+def actualizar_estudiante(id_usuario: int, estudiante: EstudianteUpdate, db: Session = Depends(get_db)):
+    estudiante_db = db.query(Estudiante).filter(Estudiante.id_usuario == id_usuario).first()
+    if not estudiante_db:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="El estudiante no existe"
+        )
+    curso_db = db.query(Curso).filter(Curso.id_curso == estudiante.id_curso).first()
+    if not curso_db:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="El curso no existe"
+        )
+    estudiante_db.id_curso = estudiante.id_curso
+    db.commit()
+    db.refresh(estudiante_db)
+    return estudiante_db

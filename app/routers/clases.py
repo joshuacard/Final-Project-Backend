@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.dependencies import get_db
-from app.schemas.clase import ClaseCreate, ClaseOut
+from app.schemas.clase import ClaseCreate, ClaseOut, ClaseUpdate
 from app.models.clase import Clase
 
 
@@ -32,7 +32,7 @@ def crear_clase(clase: ClaseCreate, db: Session = Depends(get_db)):
     return nueva_clase
 
 @router.put("/{id_clase}", response_model=ClaseOut)
-def actualizar_clase(id_clase: int, clase: ClaseCreate, db: Session = Depends(get_db)):
+def actualizar_clase(id_clase: int, clase: ClaseUpdate, db: Session = Depends(get_db)):
     clase_db = db.query(Clase).filter(Clase.id_clase == id_clase).first()
     if not clase_db:
         raise HTTPException(

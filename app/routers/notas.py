@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.dependencies import get_db
 from app.models.nota import Nota
-from app.schemas.nota import NotaCreate, NotaOut
+from app.schemas.nota import NotaCreate, NotaOut, NotaUpdate
 from app.models.estudiante import Estudiante
 from app.models.evaluacion import Evaluacion
 
@@ -51,3 +51,21 @@ def crear_nota(nota: NotaCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(nueva_nota)
     return nueva_nota
+
+@router.put("/{id_nota}", response_model=NotaOut)
+def actualizar_nota(id_nota: int, datos: NotaUpdate, db: Session = Depends(get_db)):
+
+    nota = db.get(Nota, id_nota)
+
+    if not nota:
+        raise HTTPException(
+            status_code=404,
+            detail="Nota no encontrada"
+        )
+
+    nota.valor = datos.valor
+
+    db.commit()
+    db.refresh(nota)
+
+    return nota

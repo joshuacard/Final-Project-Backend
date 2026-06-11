@@ -1,0 +1,15 @@
+{
+  "workspace": {
+    "id": "28e07c64-e59d-4bed-8245-65c9083cfb14"
+  },
+  "entities": {
+    "environments": [],
+    "flows": [],
+    "globals": [],
+    "mocks": [],
+    "specs": [
+      "..\\openapi.json"
+    ],
+    "collections": []
+  }
+}

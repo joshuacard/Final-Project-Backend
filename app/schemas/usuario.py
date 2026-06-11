@@ -26,7 +26,11 @@ class LoginRequest(BaseModel):
     contrasena: str
 
 class LoginResponse(BaseModel):
-    mensaje: str
+    access_token: str
+    token_type: str = "bearer"
+    id_usuario: int
+    usuario: str
+    rol: str
 
 class UsuarioUpdateState(BaseModel):
     estado: Literal["activo", "inactivo"] = Field(..., description="Estado del usuario, puede ser 'activo' o 'inactivo'")
