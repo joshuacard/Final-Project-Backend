@@ -30,6 +30,20 @@ def crear_estudiante(usuario: EstudianteCreate, db: Session = Depends(get_db)):
             detail="El nombre de usuario no existe, primero debe crear el usuario"
         )
 
+@router.get("/", response_model=list[EstudianteOut])
+def listar_estudiantes(db: Session = Depends(get_db)):
+    return db.query(Estudiante).all()
+
+@router.get("/{id_usuario}", response_model=EstudianteOut)
+def obtener_estudiante(id_usuario: int, db: Session = Depends(get_db)):
+    estudiante_db = db.query(Estudiante).filter(Estudiante.id_usuario == id_usuario).first()
+    if not estudiante_db:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="El estudiante no existe"
+        )
+    return estudiante_db
+
 @router.put("/{id_usuario}", response_model=EstudianteOut)
 def actualizar_estudiante(id_usuario: int, estudiante: EstudianteUpdate, db: Session = Depends(get_db)):
     estudiante_db = db.query(Estudiante).filter(Estudiante.id_usuario == id_usuario).first()

@@ -7,7 +7,7 @@ class UsuarioBase(BaseModel):
 
 class UsuarioCreate(UsuarioBase):
     id_usuario: int = Field(..., gt=0)
-    contrasena: str = Field(..., min_length=8, max_length=128)
+    contrasena: str = Field(..., min_length=8, max_length=255)
 
 class UsuarioLogin(BaseModel):
     usuario: str
@@ -36,4 +36,4 @@ class UsuarioUpdateState(BaseModel):
     estado: Literal["activo", "inactivo"] = Field(..., description="Estado del usuario, puede ser 'activo' o 'inactivo'")
 
 class UsuarioUpdatePassword(BaseModel):
-    contrasena: str = Field(..., min_length=8, max_length=128)
+    contrasena: str = Field(..., min_length=8, max_length=255)

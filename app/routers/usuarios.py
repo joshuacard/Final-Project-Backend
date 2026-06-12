@@ -20,10 +20,18 @@ def crear_usuario(usuario: UsuarioCreate, db: Session = Depends(get_db)):
             detail="El nombre de usuario ya existe"
         )
 
+    try:
+        password_hash = get_password_hash(usuario.contrasena)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc)
+        ) from exc
+
     nuevo_usuario = Usuario(
         id_usuario=usuario.id_usuario,
         usuario=usuario.usuario,
-        contrasena=get_password_hash(usuario.contrasena),
+        contrasena=password_hash,
         rol=usuario.rol
     )
 
@@ -61,9 +69,23 @@ def login(datos: LoginRequest, db: Session = Depends(get_db)):
         "rol": usuario_db.rol,
     }
 
+@router.get("/", response_model=list[UsuarioOut])
+def listar_usuarios(db: Session = Depends(get_db)):
+    return db.query(Usuario).all()
+
 @router.get("/me", response_model=UsuarioOut)
 def read_current_user(current_user: Usuario = Depends(get_current_user)):
     return current_user
+
+@router.get("/{id_usuario}", response_model=UsuarioOut)
+def obtener_usuario(id_usuario: int, db: Session = Depends(get_db)):
+    usuario_db = db.query(Usuario).filter(Usuario.id_usuario == id_usuario).first()
+    if not usuario_db:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="El usuario no existe"
+        )
+    return usuario_db
 
 @router.put("/{id_usuario}/estado", response_model=UsuarioOut)
 def actualizar_estado_usuario(id_usuario: int, estado: UsuarioUpdateState, db: Session = Depends(get_db), current_user: Usuario = Depends(get_current_user)):
@@ -86,7 +108,13 @@ def actualizar_contrasena_usuario(id_usuario: int, contrasena: UsuarioUpdatePass
             status_code=status.HTTP_404_NOT_FOUND,
             detail="El usuario no existe"
         )
-    usuario_db.contrasena = get_password_hash(contrasena.contrasena)
+    try:
+        usuario_db.contrasena = get_password_hash(contrasena.contrasena)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc)
+        ) from exc
     db.commit()
     db.refresh(usuario_db)
     return usuario_db

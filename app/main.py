@@ -24,12 +24,12 @@ app.add_middleware(
 )
 
 app.include_router(usuarios.router)
-app.include_router(estudiantes.router, dependencies=[Depends(get_current_user)])
-app.include_router(cursos.router, dependencies=[Depends(get_current_user)])
-app.include_router(profesor.router, dependencies=[Depends(get_current_user)])
-app.include_router(clases.router, dependencies=[Depends(get_current_user)])
-app.include_router(evaluaciones.router, dependencies=[Depends(get_current_user)])
-app.include_router(notas.router, dependencies=[Depends(get_current_user)])
+app.include_router(estudiantes.router)#, dependencies=[Depends(get_current_user)])
+app.include_router(cursos.router)#, dependencies=[Depends(get_current_user)])
+app.include_router(profesor.router)#, dependencies=[Depends(get_current_user)])
+app.include_router(clases.router)#, dependencies=[Depends(get_current_user)])
+app.include_router(evaluaciones.router)#, dependencies=[Depends(get_current_user)])
+app.include_router(notas.router)#, dependencies=[Depends(get_current_user)])
 @app.get("/")
 def root():
     return {"mensaje": "API del colegio funcionando correctamente"}

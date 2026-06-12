@@ -32,6 +32,20 @@ def crear_curso(curso: CursoCreate, db: Session = Depends(get_db)):
     db.refresh(nuevo_curso)
     return nuevo_curso
 
+@router.get("/", response_model=list[CursoOut])
+def listar_cursos(db: Session = Depends(get_db)):
+    return db.query(Curso).all()
+
+@router.get("/{id_curso}", response_model=CursoOut)
+def obtener_curso(id_curso: int, db: Session = Depends(get_db)):
+    curso_db = db.query(Curso).filter(Curso.id_curso == id_curso).first()
+    if not curso_db:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="El curso no existe"
+        )
+    return curso_db
+
 @router.put("/{id_curso}", response_model=CursoOut)
 def actualizar_curso(id_curso: int, curso: CursoUpdate, db: Session = Depends(get_db)):
     curso_db = db.query(Curso).filter(Curso.id_curso == id_curso).first()

@@ -52,6 +52,20 @@ def crear_nota(nota: NotaCreate, db: Session = Depends(get_db)):
     db.refresh(nueva_nota)
     return nueva_nota
 
+@router.get("/", response_model=list[NotaOut])
+def listar_notas(db: Session = Depends(get_db)):
+    return db.query(Nota).all()
+
+@router.get("/{id_nota}", response_model=NotaOut)
+def obtener_nota(id_nota: int, db: Session = Depends(get_db)):
+    nota = db.query(Nota).filter(Nota.id_nota == id_nota).first()
+    if not nota:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="La nota no existe"
+        )
+    return nota
+
 @router.put("/{id_nota}", response_model=NotaOut)
 def actualizar_nota(id_nota: int, datos: NotaUpdate, db: Session = Depends(get_db)):
 

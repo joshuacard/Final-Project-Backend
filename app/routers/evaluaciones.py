@@ -32,6 +32,20 @@ def crear_evaluacion(evaluacion: EvaluacionCreate, db: Session = Depends(get_db)
             detail="La clase no existe, primero debe crear la clase"
         )
 
+@router.get("/", response_model=list[EvaluacionOut])
+def listar_evaluaciones(db: Session = Depends(get_db)):
+    return db.query(Evaluacion).all()
+
+@router.get("/{id_evaluacion}", response_model=EvaluacionOut)
+def obtener_evaluacion(id_evaluacion: int, db: Session = Depends(get_db)):
+    evaluacion_db = db.query(Evaluacion).filter(Evaluacion.id_evaluacion == id_evaluacion).first()
+    if not evaluacion_db:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="La evaluación no existe"
+        )
+    return evaluacion_db
+
 @router.put("/{id_evaluacion}", response_model=EvaluacionOut)
 def actualizar_evaluacion(id_evaluacion: int, evaluacion: EvaluacionUpdate, db: Session = Depends(get_db)):
     evaluacion_db = db.query(Evaluacion).filter(Evaluacion.id_evaluacion == id_evaluacion).first()
